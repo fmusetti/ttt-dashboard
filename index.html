@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TTT">
+<title>Tommy's Trading Tool</title>
+<style>
+:root{--bg:#0a0f1e;--card:#111827;--card2:#1a2235;--border:#1e2d45;--blue:#3b82f6;--blue2:#60a5fa;--cyan:#22d3ee;--green:#4ade80;--red:#f87171;--orange:#fb923c;--gold:#fbbf24;--text:#f1f5f9;--text2:#94a3b8;--text3:#475569}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Rounded',sans-serif}
+#app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto}
+.hdr{background:linear-gradient(160deg,#0f172a,#1e3a5f);border-bottom:2px solid var(--blue);padding:14px 16px 12px;flex-shrink:0;box-shadow:0 4px 24px rgba(59,130,246,.25)}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo-wrap{display:flex;align-items:center;gap:12px}
+.logo-img{width:52px;height:52px;border-radius:13px;border:2px solid var(--blue2);box-shadow:0 0 16px rgba(59,130,246,.5);object-fit:cover;flex-shrink:0}
+.logo-title{font-size:18px;font-weight:900;color:#fff;line-height:1.2}
+.logo-title span{color:var(--cyan)}
+.logo-tag{font-size:10px;color:var(--blue2);margin-top:3px;font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+.scan-btn{background:linear-gradient(135deg,var(--blue),#1d4ed8);color:#fff;border:none;border-radius:24px;padding:11px 20px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(59,130,246,.5);white-space:nowrap;flex-shrink:0;transition:transform .1s}
+.scan-btn:active{transform:scale(.93)}
+.scan-btn:disabled{background:var(--card2);box-shadow:none;color:var(--text3)}
+.last-scan{margin-top:8px;font-size:11px;color:var(--blue2);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 0;flex-shrink:0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:10px 6px;text-align:center}
+.stat-icon{font-size:17px}
+.stat-num{font-size:22px;font-weight:900;margin-top:3px;line-height:1}
+.stat-lbl{font-size:9px;color:var(--text2);margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.s1 .stat-num{color:var(--blue2)}.s2 .stat-num{color:var(--gold)}.s3 .stat-num{color:var(--green)}.s4 .stat-num{color:var(--orange)}
+.tabs{display:flex;padding:8px 12px 0;gap:6px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:58px;background:var(--card);border:2px solid var(--border);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;transition:all .15s}
+.tab-icon{font-size:18px}
+.tab-lbl{font-size:9px;font-weight:700;color:var(--text2);margin-top:2px;text-transform:uppercase;letter-spacing:.3px}
+.tab.on{background:rgba(59,130,246,.15);border-color:var(--blue)}
+.tab.on .tab-lbl{color:var(--blue2)}
+.badge{display:inline-block;background:var(--orange);color:#fff;font-size:8px;font-weight:800;padding:1px 5px;border-radius:7px;margin-top:2px}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 90px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
+.pills::-webkit-scrollbar{display:none}
+.pill{background:var(--card);border:1.5px solid var(--border);color:var(--text2);border-radius:16px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.pill.on{background:rgba(59,130,246,.2);border-color:var(--blue);color:var(--blue2)}
+.bc{background:var(--card);border:2px solid var(--border);border-radius:18px;padding:14px;margin-bottom:10px}
+.bc.buy{border-color:var(--green);background:linear-gradient(145deg,#0f1f14,var(--card))}
+.bc.dip{border-color:var(--blue);background:linear-gradient(145deg,#0e1726,var(--card))}
+.bc.parts{border-color:var(--orange);background:linear-gradient(145deg,#1c1409,var(--card))}
+.bc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.bc-ticker{font-size:24px;font-weight:900}
+.bc-name{font-size:11px;color:var(--text2);margin-top:2px}
+.bc-price{font-size:20px;font-weight:900;text-align:right}
+.bc-chg{font-size:12px;font-weight:700;text-align:right;margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}
+.stag{display:inline-block;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.2);color:var(--cyan);border-radius:6px;padding:2px 7px;font-size:9px;font-weight:700;margin-bottom:8px}
+.tpill{display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:8px}
+.tpill.buy{background:rgba(74,222,128,.15);color:var(--green);border:1.5px solid var(--green)}
+.tpill.dip{background:rgba(96,165,250,.15);color:var(--blue2);border:1.5px solid var(--blue2)}
+.tpill.parts{background:rgba(251,146,60,.15);color:var(--orange);border:1.5px solid var(--orange)}
+.tpill.watch{background:rgba(148,163,184,.1);color:var(--text2);border:1.5px solid var(--border)}
+.tdesc{font-size:11px;color:var(--text2);margin-bottom:10px;padding:7px 9px;background:rgba(255,255,255,.04);border-radius:8px;border:1px solid var(--border);line-height:1.5}
+.conf-row{display:flex;justify-content:space-between;margin-bottom:4px}
+.conf-lbl{font-size:11px;font-weight:700;color:var(--text2)}
+.conf-pct{font-size:13px;font-weight:900}
+.conf-bar{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.conf-fill{height:100%;border-radius:4px}
+.cf-hi{background:linear-gradient(90deg,#4ade80,#22d3ee)}.cf-mid{background:linear-gradient(90deg,#3b82f6,#60a5fa)}.cf-lo{background:linear-gradient(90deg,#fb923c,#f87171)}
+.targets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.tg{border-radius:10px;padding:9px 5px;text-align:center}
+.tg-e{background:rgba(96,165,250,.1);border:1.5px solid rgba(96,165,250,.2)}.tg-s{background:rgba(248,113,113,.1);border:1.5px solid rgba(248,113,113,.2)}.tg-p{background:rgba(74,222,128,.1);border:1.5px solid rgba(74,222,128,.2)}
+.tg-icon{font-size:14px;margin-bottom:3px}.tg-lbl{font-size:8px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px}.tg-val{font-size:13px;font-weight:900}.tg-sub{font-size:8px;color:var(--text3);margin-top:1px}
+.tg-e .tg-val{color:var(--blue2)}.tg-s .tg-val{color:var(--red)}.tg-p .tg-val{color:var(--green)}
+.rr{text-align:center;font-size:11px;color:var(--text2);margin-bottom:8px}
+.reasoning{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:11px;color:var(--text2);line-height:1.6}
+.ac{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.ac.strong{border-color:var(--orange)}.ac.moderate{border-color:var(--blue)}
+.ac-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px}
+.ac-ticker{font-size:19px;font-weight:900}.ac-name{font-size:11px;color:var(--text2);margin-top:1px}
+.ac-bs{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.b{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:800}
+.b-buy{background:rgba(74,222,128,.15);color:var(--green);border:1px solid rgba(74,222,128,.3)}
+.b-watch{background:rgba(251,191,36,.12);color:var(--gold);border:1px solid rgba(251,191,36,.3)}
+.b-strong{background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.3)}
+.b-mod{background:rgba(59,130,246,.15);color:var(--blue2);border:1px solid rgba(59,130,246,.3)}
+.ac-reason{font-size:11px;color:var(--text2);margin-bottom:6px;padding:5px 8px;background:rgba(255,255,255,.03);border-radius:7px;border:1px solid var(--border)}
+.ac-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--text3)}
+.wlc{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;gap:11px}
+.wlc.fav{border-color:var(--gold);background:linear-gradient(145deg,#1a1505,var(--card))}
+.wl-tk{font-size:16px;font-weight:900;min-width:48px}
+.wl-info{flex:1;min-width:0}
+.wl-nm{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-sec{font-size:9px;color:var(--cyan);margin-top:2px;font-weight:600}
+.fav-btn{background:none;border:none;font-size:20px;cursor:pointer;flex-shrink:0;padding:4px;line-height:1;transition:transform .15s}
+.fav-btn:active{transform:scale(.8)}
+.lc{background:var(--card);border:1.5px solid var(--border);border-radius:13px;padding:11px 13px;margin-bottom:7px}
+.lc-time{font-size:12px;font-weight:700;color:var(--blue2)}.lc-meta{font-size:11px;color:var(--text2);margin-top:3px}.lc-notes{font-size:10px;color:var(--text3);margin-top:5px;line-height:1.5}
+.ok{color:var(--green)}.err{color:var(--red)}
+.gc{background:var(--card);border:1.5px solid var(--border);border-radius:15px;padding:14px;margin-bottom:10px}
+.gc-title{font-size:14px;font-weight:800;color:var(--blue2);margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.gi{margin-bottom:9px}.gi-term{font-size:12px;font-weight:800;color:var(--text);margin-bottom:2px}.gi-def{font-size:11px;color:var(--text2);line-height:1.5}
+.empty{text-align:center;padding:50px 20px;color:var(--text2)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.empty-msg{font-size:13px;line-height:1.6}
+.loading{text-align:center;padding:60px 20px;color:var(--blue2)}
+.loading-icon{font-size:36px;margin-bottom:12px;animation:spin 1.5s linear infinite;display:inline-block}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e3a5f;border:1.5px solid var(--blue);color:var(--text);padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,.5);transition:transform .3s;z-index:999;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="logo-wrap">
+        <img class="logo-img" src="https://d39b38803ff1c1cc24c2b9b38a13e59f.cdn.base44.com/uploads/public/logo_1747111584.webp" alt="TTT">
+        <div>
+          <div class="logo-title">Tommy's <span>Trading</span> Tool</div>
+          <div class="logo-tag">🌏 AI MARKET RADAR · PERTH</div>
+        </div>
+      </div>
+      <button class="scan-btn" id="scanBtn" onclick="runScan()">⚡ Scan</button>
+    </div>
+    <div class="last-scan"><div class="dot"></div><span id="scanInfo">Loading data…</span></div>
+  </div>
+  <div class="stats">
+    <div class="stat s1"><div class="stat-icon">📡</div><div class="stat-num" id="sW">—</div><div class="stat-lbl">WATCHING</div></div>
+    <div class="stat s2"><div class="stat-icon">⭐</div><div class="stat-num" id="sF">—</div><div class="stat-lbl">FAVS</div></div>
+    <div class="stat s3"><div class="stat-icon">🟢</div><div class="stat-num" id="sB">—</div><div class="stat-lbl">BUY NOW</div></div>
+    <div class="stat s4"><div class="stat-icon">🔔</div><div class="stat-num" id="sA">—</div><div class="stat-lbl">SIGNALS</div></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="scroll" id="content"><div class="loading"><div class="loading-icon">⏳</div><div>Loading your signals…</div></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var alerts = [], stocks = [], logs = [];
+var curTab = 'buynow', timingF = 'All', sectorF = 'All';
+var DATA_URL = 'https://base44.app/api/apps/6a04402cc229e10940a0af8f/functions/serveDashboard';
+var SCAN_URL = 'https://base44.app/api/apps/6a04402cc229e10940a0af8f/functions/scanMarkets';
+var FAV_URL  = 'https://base44.app/api/apps/6a04402cc229e10940a0af8f/functions/toggleFavourite';
+
+var TM = {
+  'Watch':      {label:'Keep Watching', emoji:'👁',  cls:'watch', desc:'Not ready yet — star it and check back tomorrow'},
+  'Scale In':   {label:'Buy in Parts',  emoji:'🟠', cls:'parts', desc:"Don't go all in — buy a small amount now, add more if it keeps rising"},
+  'Buy on Dip': {label:'Wait for Dip',  emoji:'🔵', cls:'dip',   desc:'Good stock but wait for the price to dip a little before buying'},
+  'Buy Today':  {label:'Buy Today',     emoji:'🟢', cls:'buy',   desc:'Signal is strong — good time to enter now'},
+  'Buy Now':    {label:'Buy Today',     emoji:'🟢', cls:'buy',   desc:'Signal is strong — good time to enter now'},
+  'Strong Buy': {label:'Buy Today',     emoji:'🟢', cls:'buy',   desc:'Signal very strong — good time to enter now'},
+  'Breakout':   {label:'Buy Today',     emoji:'🚀', cls:'buy',   desc:'Price breaking out — strong momentum entry'}
+};
+function tm(t){ return TM[t] || {label:t||'Watch', emoji:'👁', cls:'watch', desc:'Monitor this stock'}; }
+function fmt(n){ return n==null?'—':'$'+Number(n).toFixed(2); }
+function fmtPct(n){ return n==null?'—':(n>0?'+':'')+Number(n).toFixed(1)+'%'; }
+function ago(ts){
+  if(!ts) return 'never';
+  var d = Math.round((Date.now()-new Date(ts).getTime())/60000);
+  if(d<1) return 'just now';
+  if(d<60) return d+'m ago';
+  if(d<1440) return Math.round(d/60)+'h ago';
+  return Math.round(d/1440)+'d ago';
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg,dur){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(function(){el.classList.remove('show');},dur||2800);
+}
+
+function updateStats(){
+  var active=stocks.filter(function(s){return s.is_active!==false;});
+  var favs=active.filter(function(s){return s.is_favourite;});
+  var unsent=alerts.filter(function(a){return !a.alert_sent;});
+  var buyNow=unsent.filter(function(a){return tm(a.timing).cls==='buy';});
+  document.getElementById('sW').textContent=active.length||'—';
+  document.getElementById('sF').textContent=favs.length||'0';
+  document.getElementById('sB').textContent=buyNow.length||'0';
+  document.getElementById('sA').textContent=unsent.length||'—';
+  var last=logs[0];
+  document.getElementById('scanInfo').textContent=last
+    ?'Last scan: '+ago(last.scan_time)+' · '+last.stocks_scanned+' stocks · '+last.alerts_generated+' signals'
+    :'No scans yet — tap Scan to start';
+}
+
+var TAB_DEF=[
+  {id:'buynow',icon:'🟢',label:'BUY NOW'},
+  {id:'alerts',icon:'🔔',label:'SIGNALS'},
+  {id:'watch', icon:'📡',label:'WATCHING'},
+  {id:'logs',  icon:'📋',label:'SCANS'},
+  {id:'guide', icon:'📖',label:'GUIDE'}
+];
+function drawTabs(){
+  var html=TAB_DEF.map(function(t){
+    var badge='';
+    if(t.id==='buynow'){
+      var n=alerts.filter(function(a){return !a.alert_sent&&tm(a.timing).cls==='buy';}).length;
+      if(n>0) badge='<div class="badge">'+n+'</div>';
+    }
+    return '<div class="tab'+(curTab===t.id?' on':'')+'" data-tab="'+t.id+'" onclick="switchTab(this.dataset.tab)">'+
+      '<div class="tab-icon">'+t.icon+'</div><div class="tab-lbl">'+t.label+'</div>'+badge+'</div>';
+  }).join('');
+  document.getElementById('tabs').innerHTML=html;
+}
+function switchTab(id){curTab=id;sectorF='All';timingF='All';render();}
+function render(){drawTabs();var fn={buynow:renderBuyNow,alerts:renderAlerts,watch:renderWatchlist,logs:renderLogs,guide:renderGuide};(fn[curTab]||renderBuyNow)();}
+
+function renderBuyNow(){
+  var unsent=alerts.filter(function(a){return !a.alert_sent;});
+  var buyable=unsent.filter(function(a){var c=tm(a.timing).cls;return c==='buy'||c==='dip'||c==='parts';});
+  var timings=['All','Buy Today','Wait for Dip','Buy in Parts'];
+  var pills=timings.map(function(t){
+    return '<div class="pill'+(t===timingF?' on':'')+'" data-v="'+esc(t)+'" onclick="timingF=this.dataset.v;renderBuyNow()">'+t+'</div>';
+  }).join('');
+  var filtered=timingF==='All'?buyable:buyable.filter(function(a){return tm(a.timing).label===timingF;});
+  if(!filtered.length){
+    document.getElementById('content').innerHTML='<div class="pills">'+pills+'</div><div class="empty"><div class="empty-icon">🔍</div><div class="empty-msg">No buy signals right now.<br>Tap ⚡ Scan to refresh.</div></div>';
+    return;
+  }
+  var html='<div class="pills">'+pills+'</div>'+filtered.map(function(a){
+    var t=tm(a.timing);
+    var cf=a.confidence_score||0;
+    var cfCls=cf>=70?'cf-hi':cf>=40?'cf-mid':'cf-lo';
+    var chgCls=(a.price_change_pct||0)>=0?'up':'dn';
+    var rr=(a.stop_loss&&a.take_profit&&a.price_at_alert)?((a.take_profit-a.price_at_alert)/(a.price_at_alert-a.stop_loss)).toFixed(1)+':1':'—';
+    return '<div class="bc '+t.cls+'">'+
+      '<div class="bc-top"><div><div class="bc-ticker">'+esc(a.ticker)+'</div><div class="bc-name">'+esc(a.company_name||'')+'</div></div>'+
+      '<div><div class="bc-price">'+fmt(a.price_at_alert)+'</div><div class="bc-chg '+chgCls+'">'+fmtPct(a.price_change_pct)+'</div></div></div>'+
+      '<div class="stag">'+esc(a.sector||'')+'</div>'+
+      '<div class="tpill '+t.cls+'">'+t.emoji+' '+t.label+'</div>'+
+      '<div class="tdesc">'+esc(t.desc)+'</div>'+
+      '<div class="targets">'+
+        '<div class="tg tg-e"><div class="tg-icon">🎯</div><div class="tg-lbl">Enter</div><div class="tg-val">'+fmt(a.entry_price_low)+'</div><div class="tg-sub">to '+fmt(a.entry_price_high)+'</div></div>'+
+        '<div class="tg tg-s"><div class="tg-icon">🛑</div><div class="tg-lbl">Stop Loss</div><div class="tg-val">'+fmt(a.stop_loss)+'</div><div class="tg-sub">exit if drops</div></div>'+
+        '<div class="tg tg-p"><div class="tg-icon">💰</div><div class="tg-lbl">Take Profit</div><div class="tg-val">'+fmt(a.take_profit)+'</div><div class="tg-sub">sell some here</div></div>'+
+      '</div>'+
+      '<div class="rr">Risk/Reward: <strong>'+rr+'</strong> &nbsp;|&nbsp; RSI: <strong>'+(a.rsi||'—')+'</strong></div>'+
+      '<div class="conf-row"><span class="conf-lbl">Confidence</span><span class="conf-pct">'+cf+'%</span></div>'+
+      '<div class="conf-bar"><div class="conf-fill '+cfCls+'" style="width:'+cf+'%"></div></div>'+
+      '<div class="reasoning">'+esc(a.buy_reasoning||a.signal_reason||'')+'</div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('content').innerHTML=html;
+}
+
+function renderAlerts(){
+  var unsent=alerts.filter(function(a){return !a.alert_sent;});
+  var sectors=['All'].concat(Array.from(new Set(unsent.map(function(a){return a.sector||'Other';}))).sort());
+  var pills=sectors.map(function(s){
+    return '<div class="pill'+(s===sectorF?' on':'')+'" data-v="'+esc(s)+'" onclick="sectorF=this.dataset.v;renderAlerts()">'+s+'</div>';
+  }).join('');
+  var filtered=sectorF==='All'?unsent:unsent.filter(function(a){return a.sector===sectorF;});
+  if(!filtered.length){
+    document.getElementById('content').innerHTML='<div class="pills">'+pills+'</div><div class="empty"><div class="empty-icon">🔔</div><div class="empty-msg">No signals for this filter.</div></div>';
+    return;
+  }
+  var html='<div class="pills">'+pills+'</div>'+filtered.map(function(a){
+    var sev=(a.severity||'').toLowerCase();
+    var sevCls=sev==='strong'?'b-strong':sev==='moderate'?'b-mod':'b-watch';
+    var t=tm(a.timing);
+    var chgCls=(a.price_change_pct||0)>=0?'up':'dn';
+    return '<div class="ac '+(sev==='strong'?'strong':'moderate')+'">'+
+      '<div class="ac-top"><div><div class="ac-ticker">'+esc(a.ticker)+'</div><div class="ac-name">'+esc(a.company_name||'')+'</div></div>'+
+      '<div class="ac-bs"><span class="b '+sevCls+'">'+esc(a.severity||'')+'</span><span class="tpill '+t.cls+'" style="font-size:10px;padding:3px 9px">'+t.emoji+' '+t.label+'</span></div></div>'+
+      '<div class="stag">'+esc(a.sector||'')+'</div>'+
+      '<div class="ac-reason">'+esc(a.signal_reason||'')+'</div>'+
+      '<div class="ac-meta"><span>'+fmt(a.price_at_alert)+'</span><span class="'+chgCls+'">'+fmtPct(a.price_change_pct)+'</span><span>Vol: '+(a.volume_change_pct?fmtPct(a.volume_change_pct):'—')+'</span><span>RSI: '+(a.rsi||'—')+'</span></div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('content').innerHTML=html;
+}
+
+function renderWatchlist(){
+  var active=stocks.filter(function(s){return s.is_active!==false;});
+  var favs=active.filter(function(s){return s.is_favourite;});
+  var rest=active.filter(function(s){return !s.is_favourite;});
+  var sorted=favs.concat(rest);
+  var sectors=['All','⭐ Favourites'].concat(Array.from(new Set(active.map(function(s){return s.sector||'Other';}))).sort());
+  var pills=sectors.map(function(s){
+    return '<div class="pill'+(s===sectorF?' on':'')+'" data-v="'+esc(s)+'" onclick="sectorF=this.dataset.v;renderWatchlist()">'+s+'</div>';
+  }).join('');
+  var filtered=sectorF==='⭐ Favourites'?active.filter(function(s){return s.is_favourite;}):sectorF==='All'?sorted:sorted.filter(function(s){return s.sector===sectorF;});
+  var html='<div class="pills">'+pills+'</div>'+filtered.map(function(s){
+    return '<div class="wlc'+(s.is_favourite?' fav':'')+'">'+
+      '<div class="wl-tk">'+esc(s.ticker)+'</div>'+
+      '<div class="wl-info"><div class="wl-nm">'+esc(s.company_name||'')+'</div><div class="wl-sec">'+esc(s.sector||'')+'</div></div>'+
+      '<button class="fav-btn" data-id="'+esc(s.id)+'" data-cur="'+(s.is_favourite?'1':'0')+'" onclick="toggleFav(this)">'+(s.is_favourite?'⭐':'☆')+'</button>'+
+    '</div>';
+  }).join('');
+  document.getElementById('content').innerHTML=html;
+}
+
+function toggleFav(btn){
+  var id=btn.dataset.id;
+  var cur=btn.dataset.cur==='1';
+  var newVal=!cur;
+  var idx=stocks.findIndex(function(s){return s.id===id;});
+  if(idx>=0){stocks[idx].is_favourite=newVal;}
+  renderWatchlist(); updateStats();
+  fetch(FAV_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,value:newVal})})
+    .then(function(r){return r.json();})
+    .then(function(d){toast(newVal?'⭐ Added to favourites':'Removed from favourites');})
+    .catch(function(){toast('Could not save — check connection');});
+}
+
+function renderLogs(){
+  if(!logs.length){
+    document.getElementById('content').innerHTML='<div class="empty"><div class="empty-icon">📋</div><div class="empty-msg">No scan history yet.<br>Tap ⚡ Scan to run your first scan.</div></div>';
+    return;
+  }
+  document.getElementById('content').innerHTML=logs.map(function(l){
+    var ok=l.status==='success';
+    return '<div class="lc">'+
+      '<div class="lc-time '+(ok?'ok':'err')+'">'+ago(l.scan_time)+' '+(ok?'✅':'❌')+'</div>'+
+      '<div class="lc-meta">'+l.stocks_scanned+' stocks scanned · '+l.alerts_generated+' signals found</div>'+
+      (l.notes?'<div class="lc-notes">'+esc(l.notes)+'</div>':'')+
+    '</div>';
+  }).join('');
+}
+
+function renderGuide(){
+  document.getElementById('content').innerHTML=
+    '<div class="gc"><div class="gc-title">📖 How to use TTT</div>'+
+    '<div class="gi"><div class="gi-term">🟢 Buy Today</div><div class="gi-def">Strong signal — price and volume are moving. Good time to enter.</div></div>'+
+    '<div class="gi"><div class="gi-term">🔵 Wait for Dip</div><div class="gi-def">Good stock but wait for the price to pull back a little before buying.</div></div>'+
+    '<div class="gi"><div class="gi-term">🟠 Buy in Parts</div><div class="gi-def">Buy a small amount now, then add more if the price keeps going up.</div></div>'+
+    '<div class="gi"><div class="gi-term">👁 Keep Watching</div><div class="gi-def">Not ready yet. Star it and check back tomorrow.</div></div>'+
+    '</div>'+
+    '<div class="gc"><div class="gc-title">🎯 The Numbers Explained</div>'+
+    '<div class="gi"><div class="gi-term">Enter Price 🎯</div><div class="gi-def">The price range to buy at. Try to buy within this range.</div></div>'+
+    '<div class="gi"><div class="gi-term">Stop Loss 🛑</div><div class="gi-def">If the price drops to this level, sell to protect yourself from bigger losses.</div></div>'+
+    '<div class="gi"><div class="gi-term">Take Profit 💰</div><div class="gi-def">When the price hits this, consider selling some to lock in your gains.</div></div>'+
+    '<div class="gi"><div class="gi-term">RSI</div><div class="gi-def">Below 30 = possibly oversold (bounce likely). Above 70 = possibly overbought (might pull back).</div></div>'+
+    '<div class="gi"><div class="gi-term">Confidence %</div><div class="gi-def">How strong the signal is. Higher = more data points agree it is a good entry.</div></div>'+
+    '</div>';
+}
+
+function runScan(){
+  var btn=document.getElementById('scanBtn');
+  btn.disabled=true;
+  var dots=0;
+  var ticker=setInterval(function(){dots=(dots+1)%4;btn.textContent='⏳ Scanning'+'.'.repeat(dots+1);},500);
+  toast('🔍 Scanning ~86 stocks… takes ~15 secs');
+  document.getElementById('scanInfo').textContent='Scanning markets now…';
+  fetch(SCAN_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.json();})
+    .then(function(res){
+      toast('✅ '+(res.message||'Scan complete'));
+      return fetch(DATA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    })
+    .then(function(r){return r.json();})
+    .then(function(d){if(d.alerts){alerts=d.alerts;stocks=d.stocks||[];logs=d.logs||[];}updateStats();render();})
+    .catch(function(e){toast('⚠️ Error: '+(e.message||'check connection'));document.getElementById('scanInfo').textContent='Scan failed — try again';})
+    .finally(function(){clearInterval(ticker);btn.disabled=false;btn.textContent='⚡ Scan';});
+}
+
+function loadData(){
+  fetch(DATA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.alerts){alerts=d.alerts;stocks=d.stocks||[];logs=d.logs||[];}
+      updateStats();render();
+    })
+    .catch(function(e){
+      document.getElementById('content').innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-msg">Could not load data.<br>Check your connection and try again.<br><br><small>'+esc(e.message||'')+'</small></div></div>';
+      document.getElementById('scanInfo').textContent='Load failed — pull to refresh';
+    });
+}
+
+// Init
+drawTabs();
+loadData();
+setInterval(function(){
+  fetch(DATA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.json();})
+    .then(function(d){if(d.alerts){alerts=d.alerts;stocks=d.stocks||[];logs=d.logs||[];}updateStats();render();})
+    .catch(function(){});
+},300000);
+</script>
+</body>
+</html>
